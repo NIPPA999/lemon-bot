@@ -1,8 +1,13 @@
 # 🍋 LEMON BOT
 
-Modular WhatsApp Multi-Device bot built with Node.js and `@whiskeysockets/baileys`.
+Modular WhatsApp Multi-Device bot built with Node.js, `@whiskeysockets/baileys`, and a built-in **Web Pairing & Settings Dashboard** (QR Code + 8-Digit Pairing Code).
 
 ## Features Included
+- **Built-in Web Dashboard (Heroku-ready):**
+  - Password-protected login (`DASHBOARD_PASSWORD`)
+  - **Dual WhatsApp Pairing:** live **QR Code** AND **8-digit Pairing Code** right in the browser
+  - Live settings editor (bot name, prefix, mode, owner info, footer, website, toggles)
+  - Reconnect & Reset Session / Generate New QR buttons
 - **System (13):** `.alive`, `.ping`, `.menu`, `.allmenu`, `.list`, `.setting`, `.owner`, `.pair`, `.helpcenter`, `.support`, `.jid`, `.cinfo`, `.resetsetting`
 - **Group (20):** `.add`, `.kick`, `.promote`, `.demote`, `.group open/close`, `.groupinfo`, `.grouplist`, `.groupsetting`, `.setgname`, `.setgdesc`, `.setgpp`, `.tagall`, `.hidetag`, `.groupcast`, `.gstatus`, `.ghosts`, `.fakechat`, `.galaxy`, `.leave`
 - **Media (16):** `.sticker`, `.take`, `.srename`, `.shedu`, `.save`, `.vv`, `.tourl`, `.getpp`, `.fulldp`, `.rmbg`, `.ssweb`, `.imggen`, `.logo`, `.winfo`, `.ffstalk`, `.wpcheck`
@@ -19,49 +24,28 @@ Modular WhatsApp Multi-Device bot built with Node.js and `@whiskeysockets/bailey
 - `.bomb` (message bombing / spam harassment)
 - Copyrighted / piracy movie scraper commands
 
-## Quick Start
+## Deploy to Heroku (GitHub Connected)
+1. Push this repo to GitHub (`https://github.com/NIPPA999/lemon-bot`).
+2. In **Heroku Dashboard → New → Create new app**.
+3. Go to **Deploy → Deployment method → GitHub** and connect `NIPPA999/lemon-bot`.
+4. Go to **Settings → Config Vars** and add:
+   - `OWNER_NUMBER` = your WhatsApp number (e.g. `94771234567`)
+   - `DASHBOARD_PASSWORD` = strong password for your pairing/settings website
+   - `BOT_NAME` = `LEMON BOT`
+   - Optional: `OPENAI_API_KEY`, `OMDB_API_KEY`, `REMOVEBG_API_KEY`, `GOOGLE_CSE_API_KEY`, `GOOGLE_CSE_ID`
+5. Go to **Deploy → Manual Deploy** → **Deploy Branch** (`main`) (also enable **Automatic Deploys** if you want auto-updates on every GitHub push!).
+6. Open your app URL: `https://<your-heroku-app>.herokuapp.com`
+   - Log in with `DASHBOARD_PASSWORD`
+   - Pair WhatsApp using **QR Code** OR **Pairing Code**
+   - Manage bot settings live from the dashboard!
 
-1. **Install dependencies:**
-   ```bash
-   npm install
-   ```
+> **Heroku Storage Note:** Heroku clears local dyno files (`auth_info/`, `data/settings.json`) when a dyno restarts (roughly every 24h). Config Vars persist across restarts; after a dyno restart you can re-pair quickly from your dashboard URL.
 
-2. **Create `.env` from `.env.example`:**
-   ```bash
-   copy .env.example .env
-   ```
-   Edit `.env` with your `OWNER_NUMBER` (e.g. `94771234567`).  
-   To pair using a 8-digit pairing code instead of QR, also set `PAIR_NUMBER=94771234567`.
-
-3. **Run the bot:**
-   ```bash
-   npm start
-   ```
-
-4. **Link WhatsApp:**
-   - If `PAIR_NUMBER` is blank, scan the QR code in terminal via **WhatsApp → Linked Devices → Link a Device**.
-   - If `PAIR_NUMBER` is set, enter the printed pairing code in **WhatsApp → Linked Devices → Link with phone number**.
-
-## Optional API Keys (`.env`)
-- `NASA_API_KEY` — Defaults to `DEMO_KEY` (works immediately for `.nasa` and `.nasaimg`)
-- `OPENAI_API_KEY` — Enables `.gpt3`, `.gpt4`, `.thenuxai`, `.turboseek`, `.aigirl`, `.prompt`, `.imggen`, `.logo`
-- `OMDB_API_KEY` — Free key from https://www.omdbapi.com for `.movie`, `.tvseries`, `.seriez`
-- `REMOVEBG_API_KEY` — Enables `.rmbg`
-- `GOOGLE_CSE_API_KEY` & `GOOGLE_CSE_ID` — Enables `.googlesearch`
-- `SCREENSHOT_API_URL`, `UPLOAD_API_URL`, `CUSTOM_AI_API_URL`, `CUSTOM_DOWNLOAD_API_URL` — Custom backend hooks
-
-## Connect to GitHub
-> Never commit `.env` or `auth_info/` — both are already listed in `.gitignore`.
-
-1. Create a new repository on GitHub (e.g. `lemon-bot`).
-2. Install Git if not installed (https://git-scm.com/download/win).
-3. Inside this folder, run:
-   ```bash
-   git init
-   git add .
-   git commit -m "Initial LEMON BOT setup"
-   git branch -M main
-   git remote add origin https://github.com/NIPPA999/lemon-bot.git
-   git push -u origin main
-   ```
-4. Deploy easily on Railway / Render / VPS by connecting that GitHub repository and adding your `.env` values as environment variables. Start command: `npm start`.
+## Quick Local Start
+```bash
+npm install
+copy .env.example .env
+# Edit .env (set OWNER_NUMBER and DASHBOARD_PASSWORD)
+npm start
+```
+Then open `http://localhost:3000` in your browser.

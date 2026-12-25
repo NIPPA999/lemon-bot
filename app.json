@@ -1,0 +1,49 @@
+{
+  "name": "LEMON BOT",
+  "description": "LEMON BOT - Modular WhatsApp Multi-Device Bot with Web Pairing & Settings Dashboard",
+  "repository": "https://github.com/NIPPA999/lemon-bot",
+  "keywords": ["whatsapp", "bot", "baileys", "lemon-bot", "nodejs"],
+  "env": {
+    "BOT_NAME": {
+      "description": "Display name of your WhatsApp bot",
+      "value": "LEMON BOT"
+    },
+    "BOT_PREFIX": {
+      "description": "Command prefix (e.g. .)",
+      "value": "."
+    },
+    "BOT_MODE": {
+      "description": "Bot mode: public or self",
+      "value": "public"
+    },
+    "OWNER_NAME": {
+      "description": "Bot owner name",
+      "value": "NIPPA999"
+    },
+    "OWNER_NUMBER": {
+      "description": "Owner WhatsApp number with country code, no + (e.g. 94771234567)",
+      "required": true
+    },
+    "DASHBOARD_PASSWORD": {
+      "description": "Password to protect the Web Pairing & Settings Dashboard",
+      "generator": "secret"
+    },
+    "PAIR_NUMBER": {
+      "description": "Optional WhatsApp number for automatic pairing code on startup (leave blank to pair on the website)",
+      "required": false
+    },
+    "NASA_API_KEY": {
+      "description": "NASA API key (DEMO_KEY works out of the box)",
+      "value": "DEMO_KEY",
+      "required": false
+    },
+    "OPENAI_API_KEY": {
+      "description": "Optional OpenAI API key for AI chat & image commands",
+      "required": false
+    },
+    "OMDB_API_KEY": {
+      "description": "Optional OMDb API key for .movie / .tvseries / .seriez",
+      "required": false
+    }
+  }
+}

@@ -34,6 +34,8 @@ module.exports = {
   DEFAULT_SETTINGS,
   API_KEYS,
   PAIR_NUMBER: (process.env.PAIR_NUMBER || '').replace(/\D/g, ''),
+  PORT: Number(process.env.PORT) || 3000,
+  DASHBOARD_PASSWORD: process.env.DASHBOARD_PASSWORD || '',
   SESSION_DIR: process.env.SESSION_DIR || 'auth_info',
   MAX_FETCH_BYTES: 1024 * 256,
   FETCH_TIMEOUT_MS: 12000,

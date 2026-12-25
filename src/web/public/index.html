@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LEMON BOT — Pairing & Settings Dashboard</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #171a21;
+      --card-2: #1f242e;
+      --border: #2c3340;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --lemon: #facc15;
+      --lemon-dark: #eab308;
+      --green: #22c55e;
+      --red: #ef4444;
+      --blue: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #23200f 0%, var(--bg) 42%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    .container { max-width: 1040px; margin: 0 auto; padding: 20px; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px; margin-bottom: 20px;
+      padding: 16px 20px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--lemon), #fde047);
+      display: flex; align-items: center; justify-content: center; font-size: 24px;
+    }
+    .brand h1 { font-size: 1.25rem; letter-spacing: 0.3px; }
+    .brand p { font-size: 0.85rem; color: var(--muted); }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
+      background: var(--card-2); border: 1px solid var(--border);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+    .dot.open { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .dot.qr { background: var(--lemon); box-shadow: 0 0 8px var(--lemon); }
+    .dot.closed { background: var(--red); }
+    .dot.connecting { background: var(--blue); }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px;
+    }
+    .card h2 { font-size: 1.05rem; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    .muted { color: var(--muted); font-size: 0.88rem; }
+
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+    .stat { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .stat .label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .stat .val { font-size: 1rem; font-weight: 700; margin-top: 2px; word-break: break-all; }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tab {
+      flex: 1; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--muted); font-weight: 600; cursor: pointer;
+    }
+    .tab.active { background: var(--lemon); color: #111827; border-color: var(--lemon); }
+
+    .qr-box {
+      background: #ffffff; border-radius: 14px; padding: 14px;
+      display: flex; align-items: center; justify-content: center;
+      min-height: 260px; margin: 12px 0;
+    }
+    .qr-box img { max-width: 240px; width: 100%; height: auto; border-radius: 6px; }
+    .qr-placeholder { color: #374151; font-size: 0.9rem; text-align: center; padding: 16px; }
+
+    .code-display {
+      background: var(--card-2); border: 1px dashed var(--lemon);
+      border-radius: 12px; padding: 16px; text-align: center; margin-top: 12px;
+      font-size: 1.7rem; font-weight: 800; letter-spacing: 4px; color: var(--lemon);
+    }
+
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin: 10px 0 4px; }
+    input, select {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      background: var(--card-2); border: 1px solid var(--border);
+      color: var(--text); font-size: 0.92rem;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--lemon); }
+
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .toggles { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .toggle {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--card-2); border: 1px solid var(--border);
+      padding: 10px 12px; border-radius: 10px; font-size: 0.88rem;
+    }
+    .toggle input { width: auto; accent-color: var(--lemon); transform: scale(1.15); cursor: pointer; }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    button {
+      padding: 10px 14px; border-radius: 10px; border: 1px solid transparent;
+      font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: opacity 0.15s;
+    }
+    button:hover { opacity: 0.9; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--lemon); color: #111827; }
+    .btn-secondary { background: var(--card-2); color: var(--text); border-color: var(--border); }
+    .btn-danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border-color: rgba(239, 68, 68, 0.4); }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .chip {
+      padding: 6px 10px; border-radius: 999px; font-size: 0.78rem;
+      background: var(--card-2); border: 1px solid var(--border);
+    }
+    .chip.on { border-color: rgba(34, 197, 94, 0.5); color: #86efac; }
+
+    .note {
+      margin-top: 14px; padding: 11px 14px; border-radius: 12px;
+      background: rgba(250, 204, 21, 0.1); border: 1px solid rgba(250, 204, 21, 0.35);
+      font-size: 0.82rem; color: #fde68a;
+    }
+
+    .login-wrap {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .login-card { width: 100%; max-width: 380px; }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; padding: 12px 16px;
+      border-radius: 12px; background: var(--card-2); border: 1px solid var(--lemon);
+      color: var(--text); font-size: 0.88rem; font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45); display: none; z-index: 999;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="loginView" class="login-wrap hidden">
+    <div class="card login-card">
+      <div class="brand" style="margin-bottom: 16px;">
+        <div class="brand-icon">🍋</div>
+        <div>
+          <h1>LEMON BOT</h1>
+          <p>Web Pairing &amp; Settings Panel</p>
+        </div>
+      </div>
+      <form id="loginForm">
+        <label for="loginPassword">Dashboard Password</label>
+        <input id="loginPassword" type="password" placeholder="Enter DASHBOARD_PASSWORD" required autocomplete="current-password" />
+        <p id="loginError" class="muted" style="color: #fca5a5; margin-top: 8px;"></p>
+        <div class="btn-row">
+          <button type="submit" class="btn-primary" style="width: 100%;">Sign In</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="appView" class="container hidden">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">🍋</div>
+        <div>
+          <h1 id="headerBotName">LEMON BOT</h1>
+          <p>WhatsApp Pairing (QR &amp; Code) + Live Settings</p>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <span class="badge"><span id="statusDot" class="dot"></span><span id="statusText">Loading...</span></span>
+        <button id="signOutBtn" class="btn-secondary" type="button">Sign Out</button>
+      </div>
+    </header>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="label">Connected Account</div>
+        <div id="connectedUser" class="val">Not paired</div>
+      </div>
+      <div class="stat">
+        <div class="label">Uptime</div>
+        <div id="uptimeVal" class="val">-</div>
+      </div>
+      <div class="stat">
+        <div class="label">Commands</div>
+        <div id="cmdCount" class="val">-</div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <section class="card">
+        <h2>🔗 WhatsApp Pairing</h2>
+        <div class="tabs">
+          <button id="tabQr" class="tab active" type="button">QR Code</button>
+          <button id="tabCode" class="tab" type="button">Pairing Code</button>
+        </div>
+
+        <div id="panelQr">
+          <p class="muted">Open <strong>WhatsApp → Linked Devices → Link a Device</strong> and scan the QR code below.</p>
+          <div class="qr-box" id="qrBox">
+            <div class="qr-placeholder">Waiting for QR code...</div>
+          </div>
+        </div>
+
+        <div id="panelCode" class="hidden">
+          <p class="muted">Enter your WhatsApp number with country code (no <code>+</code> or spaces), then enter the 8-digit code in <strong>WhatsApp → Linked Devices → Link with phone number</strong>.</p>
+          <label for="pairPhone">WhatsApp Number</label>
+          <input id="pairPhone" type="tel" placeholder="94771234567" />
+          <div class="btn-row">
+            <button id="genCodeBtn" class="btn-primary" type="button">Generate Pairing Code</button>
+            <button id="copyCodeBtn" class="btn-secondary hidden" type="button">Copy Code</button>
+          </div>
+          <div id="codeDisplay" class="code-display hidden"></div>
+        </div>
+
+        <div class="btn-row">
+          <button id="reconnectBtn" class="btn-secondary" type="button">Reconnect</button>
+          <button id="resetSessionBtn" class="btn-danger" type="button">Reset Session / New QR</button>
+        </div>
+
+        <div id="herokuNote" class="note hidden">
+          <strong>Heroku Notice:</strong> Heroku restarts dynos regularly and clears local <code>auth_info/</code> files. Bot settings can also be saved permanently in <strong>Heroku → Settings → Config Vars</strong>.
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>⚙️ Bot Settings</h2>
+        <form id="settingsForm">
+          <div class="row">
+            <div>
+              <label for="botName">Bot Name</label>
+              <input id="botName" type="text" maxlength="40" />
+            </div>
+            <div>
+              <label for="prefix">Prefix</label>
+              <input id="prefix" type="text" maxlength="3" />
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label for="mode">Mode</label>
+              <select id="mode">
+                <option value="public">Public (Everyone)</option>
+                <option value="self">Self (Owner Only)</option>
+              </select>
+            </div>
+            <div>
+              <label for="ownerName">Owner Name</label>
+              <input id="ownerName" type="text" maxlength="40" />
+            </div>
+          </div>
+
+          <label for="ownerNumber">Owner Number (with country code, no +)</label>
+          <input id="ownerNumber" type="tel" placeholder="94771234567" />
+
+          <label for="footer">Menu Footer</label>
+          <input id="footer" type="text" maxlength="80" />
+
+          <label for="website">Website / Repo URL</label>
+          <input id="website" type="url" placeholder="https://github.com/NIPPA999/lemon-bot" />
+
+          <label for="supportLink">Support Link</label>
+          <input id="supportLink" type="url" placeholder="https://github.com/NIPPA999/lemon-bot" />
+
+          <div class="toggles">
+            <label class="toggle"><span>Auto Read Messages</span><input id="autoRead" type="checkbox" /></label>
+            <label class="toggle"><span>Anti-Link Flag</span><input id="antiLink" type="checkbox" /></label>
+            <label class="toggle"><span>Welcome Messages Flag</span><input id="welcomeEnabled" type="checkbox" /></label>
+          </div>
+
+          <div class="btn-row">
+            <button type="submit" class="btn-primary">Save Settings</button>
+            <button id="resetSettingsBtn" class="btn-secondary" type="button">Reset Defaults</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <div class="grid" style="margin-top: 18px;">
+      <section class="card">
+        <h2>🔌 Optional API Status (Config Vars)</h2>
+        <p class="muted">Secret API keys are configured safely via <code>.env</code> or Heroku Config Vars.</p>
+        <div id="apiChips" class="chips"></div>
+      </section>
+      <section class="card">
+        <h2>📂 Command Categories</h2>
+        <div id="catChips" class="chips"></div>
+      </section>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let pollTimer = null;
+    let formHydrated = false;
+    let latestCode = '';
+
+    function showToast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.display = 'none'; }, 3200);
+    }
+
+    async function api(url, opts = {}) {
+      const res = await fetch(url, {
+        headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) },
+        ...opts,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401 && url !== '/api/login') {
+        showLogin();
+        throw new Error(data.error || 'Unauthorized');
+      }
+      if (!res.ok) throw new Error(data.error || 'Request failed');
+      return data;
+    }
+
+    function showLogin() {
+      clearInterval(pollTimer);
+      pollTimer = null;
+      formHydrated = false;
+      $('appView').classList.add('hidden');
+      $('loginView').classList.remove('hidden');
+    }
+
+    function showApp() {
+      $('loginView').classList.add('hidden');
+      $('appView').classList.remove('hidden');
+      refreshStatus();
+      if (!pollTimer) pollTimer = setInterval(refreshStatus, 3000);
+    }
+
+    function fillSettingsForm(s) {
+      $('botName').value = s.botName || '';
+      $('prefix').value = s.prefix || '.';
+      $('mode').value = s.mode === 'self' ? 'self' : 'public';
+      $('ownerName').value = s.ownerName || '';
+      $('ownerNumber').value = s.ownerNumber || '';
+      $('footer').value = s.footer || '';
+      $('website').value = s.website || '';
+      $('supportLink').value = s.supportLink || '';
+      $('autoRead').checked = Boolean(s.autoRead);
+      $('antiLink').checked = Boolean(s.antiLink);
+      $('welcomeEnabled').checked = Boolean(s.welcomeEnabled);
+    }
+
+    function renderChips(container, entries) {
+      container.replaceChildren();
+      for (const { label, on } of entries) {
+        const span = document.createElement('span');
+        span.className = on ? 'chip on' : 'chip';
+        span.textContent = label;
+        container.appendChild(span);
+      }
+    }
+
+    function renderQr(data) {
+      const box = $('qrBox');
+      box.replaceChildren();
+      if (data.status === 'open') {
+        const div = document.createElement('div');
+        div.className = 'qr-placeholder';
+        div.textContent = 'Already connected to WhatsApp! Use "Reset Session / New QR" to pair a different number.';
+        box.appendChild(div);
+        return;
+      }
+      if (data.qrDataUrl) {
+        const img = document.createElement('img');
+        img.src = data.qrDataUrl;
+        img.alt = 'WhatsApp QR Code';
+        box.appendChild(img);
+        return;
+      }
+      const div = document.createElement('div');
+      div.className = 'qr-placeholder';
+      div.textContent = 'Waiting for QR code from WhatsApp... (takes a few seconds)';
+      box.appendChild(div);
+    }
+
+    async function refreshStatus() {
+      try {
+        const d = await api('/api/status');
+        $('headerBotName').textContent = d.settings?.botName || 'LEMON BOT';
+        const dot = $('statusDot');
+        dot.className = `dot ${d.status}`;
+        const labels = {
+          open: 'Connected',
+          qr: 'Waiting for Pair / QR',
+          connecting: 'Connecting...',
+          closed: 'Reconnecting...',
+          logged_out: 'Logged Out',
+        };
+        $('statusText').textContent = labels[d.status] || d.status;
+        $('connectedUser').textContent = d.connectedUser ? d.connectedUser.split(':')[0] : 'Not paired';
+        $('uptimeVal').textContent = d.uptime || '-';
+        $('cmdCount').textContent = String(d.totalCommands || 0);
+        $('herokuNote').classList.toggle('hidden', !d.onHeroku);
+
+        renderQr(d);
+
+        if (d.pairingCode) {
+          latestCode = d.pairingCode;
+          $('codeDisplay').textContent = d.pairingCode;
+          $('codeDisplay').classList.remove('hidden');
+          $('copyCodeBtn').classList.remove('hidden');
+        }
+
+        if (!formHydrated && d.settings) {
+          fillSettingsForm(d.settings);
+          formHydrated = true;
+        }
+
+        if (d.apis) {
+          renderChips($('apiChips'), Object.entries(d.apis).map(([k, v]) => ({
+            label: `${v ? '✓' : '○'} ${k}`,
+            on: Boolean(v),
+          })));
+        }
+        if (Array.isArray(d.categories)) {
+          renderChips($('catChips'), d.categories.map((c) => ({
+            label: `${c.key} (${c.count})`,
+            on: true,
+          })));
+        }
+      } catch {
+        // handled by api()
+      }
+    }
+
+    $('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      $('loginError').textContent = '';
+      try {
+        await api('/api/login', {
+          method: 'POST',
+          body: JSON.stringify({ password: $('loginPassword').value }),
+        });
+        $('loginPassword').value = '';
+        showApp();
+      } catch (err) {
+        $('loginError').textContent = err.message;
+      }
+    });
+
+    $('signOutBtn').addEventListener('click', async () => {
+      await fetch('/api/logout-ui', { method: 'POST' });
+      showLogin();
+    });
+
+    $('tabQr').addEventListener('click', () => {
+      $('tabQr').classList.add('active');
+      $('tabCode').classList.remove('active');
+      $('panelQr').classList.remove('hidden');
+      $('panelCode').classList.add('hidden');
+    });
+
+    $('tabCode').addEventListener('click', () => {
+      $('tabCode').classList.add('active');
+      $('tabQr').classList.remove('active');
+      $('panelCode').classList.remove('hidden');
+      $('panelQr').classList.add('hidden');
+    });
+
+    $('genCodeBtn').addEventListener('click', async () => {
+      const phone = $('pairPhone').value.replace(/\D/g, '');
+      if (phone.length < 8) return showToast('Enter a valid number like 94771234567');
+      $('genCodeBtn').disabled = true;
+      try {
+        const res = await api('/api/pair', {
+          method: 'POST',
+          body: JSON.stringify({ phone }),
+        });
+        latestCode = res.code;
+        $('codeDisplay').textContent = res.code;
+        $('codeDisplay').classList.remove('hidden');
+        $('copyCodeBtn').classList.remove('hidden');
+        showToast('Pairing code generated!');
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        $('genCodeBtn').disabled = false;
+      }
+    });
+
+    $('copyCodeBtn').addEventListener('click', async () => {
+      if (!latestCode) return;
+      try {
+        await navigator.clipboard.writeText(latestCode.replace(/-/g, ''));
+        showToast('Code copied!');
+      } catch {
+        showToast('Copy manually: ' + latestCode);
+      }
+    });
+
+    $('reconnectBtn').addEventListener('click', async () => {
+      try {
+        await api('/api/reconnect', { method: 'POST' });
+        showToast('Reconnecting bot...');
+        setTimeout(refreshStatus, 1000);
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    $('resetSessionBtn').addEventListener('click', async () => {
+      if (!confirm('Reset WhatsApp session and generate a fresh QR / pairing session?')) return;
+      try {
+        await api('/api/session-reset', { method: 'POST' });
+        latestCode = '';
+        $('codeDisplay').classList.add('hidden');
+        $('copyCodeBtn').classList.add('hidden');
+        showToast('Session cleared. Fresh QR coming up...');
+        setTimeout(refreshStatus, 1500);
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    $('settingsForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const payload = {
+          botName: $('botName').value,
+          prefix: $('prefix').value,
+          mode: $('mode').value,
+          ownerName: $('ownerName').value,
+          ownerNumber: $('ownerNumber').value,
+          footer: $('footer').value,
+          website: $('website').value,
+          supportLink: $('supportLink').value,
+          autoRead: $('autoRead').checked,
+          antiLink: $('antiLink').checked,
+          welcomeEnabled: $('welcomeEnabled').checked,
+        };
+        const res = await api('/api/settings', {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        });
+        fillSettingsForm(res.settings);
+        $('headerBotName').textContent = res.settings.botName;
+        showToast('Settings saved live!');
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    $('resetSettingsBtn').addEventListener('click', async () => {
+      if (!confirm('Reset all bot settings to defaults?')) return;
+      try {
+        const res = await api('/api/settings/reset', { method: 'POST' });
+        fillSettingsForm(res.settings);
+        showToast('Settings reset to defaults.');
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    (async () => {
+      try {
+        const res = await fetch('/api/auth-check');
+        const data = await res.json();
+        if (data.authenticated) showApp();
+        else showLogin();
+      } catch {
+        showLogin();
+      }
+    })();
+  </script>
+</body>
+</html>
