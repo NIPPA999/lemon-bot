@@ -1,0 +1,30 @@
+{
+  "name": "lemon-bot",
+  "version": "1.0.0",
+  "description": "LEMON BOT - Modular WhatsApp Multi-Device Bot built with Baileys",
+  "main": "src/index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "check": "node scripts/check-syntax.js"
+  },
+  "keywords": [
+    "whatsapp-bot",
+    "baileys",
+    "lemon-bot",
+    "nodejs"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@whiskeysockets/baileys": "^7.2.4",
+    "@hapi/boom": "^10.0.1",
+    "axios": "^1.7.9",
+    "dotenv": "^16.4.7",
+    "pino": "^9.6.0",
+    "qrcode-terminal": "^0.12.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
